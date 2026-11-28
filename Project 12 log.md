@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## 2026-11-28 (Stage 2: Math)
+- Implemented `Math.jack` (`init`, `multiply`, `divide`, private `dividePos`, `sqrt`, `max`, `min`, `abs`, errors 3 and 4).
+- Design choice (`Stage 2 notes.md`, Worked Example 2): `divide` uses a recursive helper `dividePos` that carries the remaining dividend back up in a static variable `rem` (`rem = rem - y`) instead of calling `Math.multiply` for `2 * q * y` at every recursion level. `multiply` uses the 16-step two's-complement shift-and-add loop directly; `dividePos` and `sqrt` guard 16-bit signed overflow (`y < 0` and `sq > 0`).
+- Verified headless checks: `uv run tools/runtests.py run MathTest` (and `ArrayTest`, `MemoryTest`, `MemoryDiag`) passed. Pending VM emulator run of `out/MathTest/MathTest.tst`.
+
 ## 2026-11-28 (Stage 1: Array and Memory)
 - Implemented `Array.jack` (`new`, `dispose`, error 2 for `size < 1`) and `Memory.jack` (`init`, `peek`, `poke`, `alloc`, `deAlloc`, errors 5 and 6).
 - Design choice (`Stage 1 notes.md`, Step 4): when carving `size + 1` words from a free block leaves fewer than 2 words (`curr[0] < size + 2`), `Memory.alloc` hands out the entire block with its original size word intact and unlinks it from `freeList` (Option A), rather than skipping the block or stranding a 1-word fragment. `deAlloc` prepends freed blocks to the head of `freeList` without coalescing.

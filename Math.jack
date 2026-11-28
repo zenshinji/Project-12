@@ -12,9 +12,21 @@
 class Math {
     static int n;             // Number of bits used for representing a two's complement integer
     static Array powersOfTwo; // Stores 2^0, 2^1, 2^2,..., 2^(n-1)
+    static int rem;           // Remainder carried back up recursive division
 
     // Initializes the Math library.
     function void init() {
+        var int i, val;
+        let n = 16;
+        let powersOfTwo = Array.new(16);
+        let i = 0;
+        let val = 1;
+        while (i < n) {
+            let powersOfTwo[i] = val;
+            let val = val + val;
+            let i = i + 1;
+        }
+        return;
     }
 
     /** Returns the product of x and y. 
@@ -22,6 +34,18 @@ class Math {
      *  in an expression, it handles it by invoking this method. 
      *  Thus, in Jack, x * y and Math.multiply(x,y) return the same value. */
     function int multiply(int x, int y) {
+        var int sum, shiftedX, i;
+        let sum = 0;
+        let shiftedX = x;
+        let i = 0;
+        while (i < n) {
+            if (~((y & powersOfTwo[i]) = 0)) {
+                let sum = sum + shiftedX;
+            }
+            let shiftedX = shiftedX + shiftedX;
+            let i = i + 1;
+        }
+        return sum;
     }
 
     /** Returns the integer part of x / y.
@@ -29,21 +53,76 @@ class Math {
      *  an an expression, it handles it by invoking this method.
      *  Thus, x/y and Math.divide(x,y) return the same value. */
     function int divide(int x, int y) {
+        var int q;
+        var boolean neg;
+
+        if (y = 0) {
+            do Sys.error(3);
+        }
+
+        let neg = ~((x < 0) = (y < 0));
+        let q = Math.dividePos(Math.abs(x), Math.abs(y));
+        if (neg) {
+            return -q;
+        }
+        return q;
+    }
+
+    // Divides non-negative x by positive y, updating static rem to x - q*y.
+    function int dividePos(int x, int y) {
+        var int q;
+        if ((y > x) | (y < 0)) {
+            let rem = x;
+            return 0;
+        }
+        let q = Math.dividePos(x, y + y);
+        if (rem < y) {
+            return q + q;
+        }
+        let rem = rem - y;
+        return q + q + 1;
     }
 
     /** Returns the integer part of the square root of x. */
     function int sqrt(int x) {
+        var int y, j, approx, sq;
+        if (x < 0) {
+            do Sys.error(4);
+        }
+        let y = 0;
+        let j = 7;
+        while (~(j < 0)) {
+            let approx = y + powersOfTwo[j];
+            let sq = approx * approx;
+            if ((~(sq > x)) & (sq > 0)) {
+                let y = approx;
+            }
+            let j = j - 1;
+        }
+        return y;
     }
 
     /** Returns the greater value. */
     function int max(int a, int b) {
+        if (a > b) {
+            return a;
+        }
+        return b;
     }
 
     /** Returns the smaller value. */
     function int min(int a, int b) {
+        if (a < b) {
+            return a;
+        }
+        return b;
     }
 
     /** Returns the absolute value of x. */
     function int abs(int x) {
+        if (x < 0) {
+            return -x;
+        }
+        return x;
     }
 }
