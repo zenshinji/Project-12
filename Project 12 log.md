@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## 2026-11-28 (status)
+- Paul created the private repo zenshinji/Project-12 and committed and pushed Stages 1 to 7 (9 commits, signed, noreply email). The GitHub entry below is superseded.
+- All eight OS classes are written and `uv run tools/runtests.py run` passes. Emulator tests and the results document are still to do.
+- Review finding, with Paul's approval: `Sys.wait` raised error 1 for `duration < 1`; the emulator's built-in `Sys.wait` errors only for a negative duration. Changed the test in `Sys.jack` to `duration < 0`. `Project 12.zip` predates this change; rebuild it with `sh tools/package.sh` and commit `Sys.jack`.
+
 ## 2026-11-28 (Stage 7: Pong, full-OS verification, and package)
 - Ran full isolated and integrated (`--all-os`) checks across all eight OS classes (`Array`, `Keyboard`, `Math`, `Memory`, `Output`, `Screen`, `String`, `Sys`) and `Pong` (`out/Pong` compiled to 12 `.vm` files).
 - Tool fix (`tools/vmrun.py`): when `Sys.vm` is loaded (`--all-os` or `Pong`), `Sys.halt` is a compiled Jack function rather than a Python `os_call`, so `vmrun.py` previously spun until `max_steps` instead of stopping as documented. Updated `Machine.__init__` / `Machine._run` to stop on `call Sys.halt` (and surface any pending `Sys.error` code as `VMError`).
