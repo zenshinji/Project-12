@@ -33,8 +33,6 @@ class CompilationEngine:
         if self.tk.has_more_tokens():
             self.tk.advance()
 
-    # ---- worked example: output helpers (complete) ---------------------------
-
     def _open(self, tag: str):
         """Write <tag> on its own line and indent what follows."""
         if self.writer is not None:
@@ -125,8 +123,6 @@ class CompilationEngine:
         else:
             self.writer.close()
 
-    # ---- worked example: two complete routines -------------------------------
-
     def compile_class(self):
         """class: 'class' className '{' classVarDec* subroutineDec* '}'"""
         self._open("class")
@@ -158,8 +154,6 @@ class CompilationEngine:
                 self.writer.write_return()
         self._write_token()                      # ';'
         self._close("returnStatement")
-
-    # ---- Stage 2: yours -------------------------------------------------------
 
     def compile_class_var_dec(self):
         self._open("classVarDec")
@@ -466,8 +460,6 @@ class CompilationEngine:
         self._write_token()  # ;
         self._close("doStatement")
 
-    # ---- Stage 2 stub, Stage 3 real version ------------------------------------
-
     def compile_expression(self):
         self._open("expression")
         self.compile_term()
@@ -497,8 +489,6 @@ class CompilationEngine:
                 elif op == "/":
                     self.writer.write_call("Math.divide", 2)
         self._close("expression")
-
-    # ---- Stage 3: yours -------------------------------------------------------
 
     def compile_term(self):
         self._open("term")

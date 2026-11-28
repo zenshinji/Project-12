@@ -20,8 +20,6 @@ class JackTokenizer:
         self.kind = None      # token type of the current token, set by advance()
         self.value = None     # text of the current token, set by advance()
 
-    # ---- worked example: complete --------------------------------------------
-
     def _skip_blank(self):
         """Move self.pos past white space and comments.
 
@@ -56,8 +54,6 @@ class JackTokenizer:
     def xml_escape(text: str) -> str:
         """&lt; &gt; &quot; &amp; for the four symbols XML reserves."""
         return "".join(XML_ESCAPES.get(ch, ch) for ch in text)
-
-    # ---- yours ---------------------------------------------------------------
 
     def advance(self):
         self._skip_blank()
