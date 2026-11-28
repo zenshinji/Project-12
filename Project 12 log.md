@@ -1,0 +1,17 @@
+# Project 12 log
+
+Newest entries first.
+
+## 2026-11-28 (GitHub repo)
+- Opened https://github.com/new in Paul's Chrome to create the private repo `zenshinji/Project-12`. GitHub showed the sign-in page, so Claude did not create it (Claude does not enter passwords). `https://github.com/zenshinji/Project-12` returned 404 when signed out, which does not show whether it exists. Step 1 of `Project 12 repo setup.md` is Paul's. The local folder is not a git repository yet.
+
+## 2026-11-28 (setup)
+- Paul asked to set up Project 12 (the Jack OS, final project, due Sun 2026-11-29) the way earlier projects were set up, carrying Project 11 code forward. Read the Project 11 folder (compiler, stage notes, tests, runner, headless VM, packager, results template, repo setup, log), the Chapter 11 bench notes, the Project 12 handout, Appendix 6 and the Jack OS Error Codes sheet.
+- The Project 12 folder held only `Project 12.pdf`. Fetched the Nand2Tetris software suite zip (v2.7) via the links on nand2tetris.org/software (the "software package" PDF links to the Google Drive file). Copied `projects/12` unchanged: eight OS skeletons into the folder root, the eight test folders into `tests/`; `projects/11/Pong` into `tests/Pong`.
+- Carried forward: `JackCompiler.py`, `JackTokenizer.py`, `CompilationEngine.py`, `SymbolTable.py`, `VMWriter.py` from Project 11, unchanged, plus `Stage 0 backup (Project 11 compiler)/` with the same five files. Project 11 was not modified. The compiler compiles all eight skeletons and the test programs.
+- Created: `tools/runtests.py` (modes `compile` and `run`; builds `out/<Test>/` from the test plus only the OS class under test; static VM checks; headless compare for ArrayTest, MemoryTest, MemoryDiag, MathTest), `tools/vmrun.py` (the Project 11 headless VM; now starts through a boot that calls each compiled class's `init` like the emulator's built-in `Sys.init`, and wraps Memory as Array when only Memory is compiled), `tools/os_functions.txt`, `tools/package.sh`, `tools/mkresultsdoc.py`, `CPSC5020 Project 12 Test Results.docx` (empty template, nine test pages and a results table), Stage 1 to 7 notes, `Project 12 repo setup.md`, `.gitignore`, and `Chapter 12 bench notes.html` in the course folder.
+- Verified, in a scratch copy: all nine test folders fail cleanly on the skeletons (`has no return`); with throwaway reference versions of Memory, Array and Math (not saved anywhere), ArrayTest and MemoryTest passed, MemoryDiag failed at step 74 as expected for a `deAlloc` that recycles nothing, and MathTest failed on `sqrt(32767)`, so the compare path catches wrong answers. The results template was generated and its nine headings checked.
+- The built-in `Sys.init` order (Memory, Math, Screen, Output, Keyboard, then Main.main) was read from `BuiltInVMCodeSource/Sys.java` in the suite zip.
+- Not run: the real VM emulator in the web IDE; the web IDE's handling of a folder with your own OS classes was not checked. Not run on taizan; git setup not run.
+- Notes follow the rule of a worked example first, then hints. No finished OS code is in the folder.
+- Differences worth knowing: the `Screen.jack` skeleton comment swaps rows and pixels (256 rows of 512 pixels is correct). The handout does not state a submission format; `package.sh` zips the eight `.jack` files, so check Canvas.
