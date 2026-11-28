@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## 2026-11-28 (Stage 6: Keyboard and Sys)
+- Implemented `Keyboard.jack` (`init`, `keyPressed`, `readChar`, `readLine`, `readInt`, plus private `readRawChar`) and `Sys.jack` (`init`, `halt`, `wait`, `error`, error 1).
+- Design choices (`Stage 6 notes.md`): `readLine` allocates a 80-char `String` and uses `readRawChar` so backspace on an empty string does nothing instead of erasing the prompt; `Sys.init` initializes `Memory`, `Math`, `Screen`, `Output`, and `Keyboard` in order before calling `Main.main()` and `Sys.halt()`; `Sys.wait` starts with inner loop constant `K = 100` for stopwatch calibration in the web IDE VM emulator.
+- Verified compile & static VM checks: `uv run tools/runtests.py compile KeyboardTest SysTest` passed. Pending VM emulator interactive checks for `out/KeyboardTest` and `out/SysTest` (and `Sys.wait` timing calibration).
+
 ## 2026-11-28 (Stage 5: Screen)
 - Implemented `Screen.jack` (`init`, `clearScreen`, `setColor`, `drawPixel`, `drawLine`, `drawRectangle`, `drawCircle`, plus private `drawHorizontal` and `drawVertical`, errors 7, 8, 9, 12, and 13).
 - Design choices (`Stage 5 notes.md`): `Screen.init` builds its own 16-entry `powersOfTwo` table so `Screen` runs standalone; `drawHorizontal` and `drawRectangle` use word-aligned bitmask writes (`-powersOfTwo[b1]` for left masks and `powersOfTwo[b2 + 1] - 1` / `-1` for right masks, stepping rows by `+32`) so Pong updates quickly; `drawLine` handles horizontal, vertical, and all four diagonal quadrants via endpoint normalization; `drawCircle` clips drawn spans to `[0..511] x [0..255]`.
