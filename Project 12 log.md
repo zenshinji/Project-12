@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## 2026-11-28 (Stage 7: Pong, full-OS verification, and package)
+- Ran full isolated and integrated (`--all-os`) checks across all eight OS classes (`Array`, `Keyboard`, `Math`, `Memory`, `Output`, `Screen`, `String`, `Sys`) and `Pong` (`out/Pong` compiled to 12 `.vm` files).
+- Tool fix (`tools/vmrun.py`): when `Sys.vm` is loaded (`--all-os` or `Pong`), `Sys.halt` is a compiled Jack function rather than a Python `os_call`, so `vmrun.py` previously spun until `max_steps` instead of stopping as documented. Updated `Machine.__init__` / `Machine._run` to stop on `call Sys.halt` (and surface any pending `Sys.error` code as `VMError`).
+- Verified headless runs: `uv run tools/runtests.py run`, `uv run tools/runtests.py run --all-os` (all 10 compile targets and 4 headless compare tests pass), `uv run tools/vmrun.py out/Pong --keys 0:10,130:3,0:5,140:3,0:5` (completes in 13,150,897 VM commands), and `sh tools/package.sh` (generated `Project 12.zip` with the eight `.jack` files). Left `CPSC5020 Project 12 Test Results.docx` untouched. Pending VM emulator `Pong` gameplay run, screenshots, and final commit.
+
 ## 2026-11-28 (Stage 6: Keyboard and Sys)
 - Implemented `Keyboard.jack` (`init`, `keyPressed`, `readChar`, `readLine`, `readInt`, plus private `readRawChar`) and `Sys.jack` (`init`, `halt`, `wait`, `error`, error 1).
 - Design choices (`Stage 6 notes.md`): `readLine` allocates a 80-char `String` and uses `readRawChar` so backspace on an empty string does nothing instead of erasing the prompt; `Sys.init` initializes `Memory`, `Math`, `Screen`, `Output`, and `Keyboard` in order before calling `Main.main()` and `Sys.halt()`; `Sys.wait` starts with inner loop constant `K = 100` for stopwatch calibration in the web IDE VM emulator.

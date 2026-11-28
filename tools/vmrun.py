@@ -61,6 +61,7 @@ class Machine:
         self.max_steps = max_steps
         self.steps = 0
         self.halted = False
+        self.sys_error = None
         for vm in sorted(folder.glob("*.vm")):
             self._load(vm)
         if "Main.main" not in self.funcs:
@@ -314,6 +315,13 @@ class Machine:
                     pc = self._label(labels, ins[1], func)
             elif op == "call":
                 name, n_args = ins[1], int(ins[2])
+                if name == "Sys.halt":
+                    if self.sys_error is not None:
+                        raise VMError(f"Sys.error {self.sys_error}")
+                    self.halted = True
+                    return None
+                if name == "Sys.error" and n_args == 1 and self.sys_error is None:
+                    self.sys_error = r[r[0] - 1]
                 if name in self.funcs:
                     for v in ((func, pc), r[1], r[2], r[3], r[4]):
                         r[r[0]] = v
