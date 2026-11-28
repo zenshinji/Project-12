@@ -9,34 +9,302 @@
  * the screen is indexed (0,0).
  */
 class Screen {
+    static Array screen;
+    static Array powersOfTwo;
+    static boolean color;
 
     /** Initializes the Screen. */
     function void init() {
+        var int i, val;
+        let screen = 16384;
+        let color = true;
+        let powersOfTwo = Array.new(16);
+        let i = 0;
+        let val = 1;
+        while (i < 16) {
+            let powersOfTwo[i] = val;
+            let val = val + val;
+            let i = i + 1;
+        }
+        return;
     }
 
     /** Erases the entire screen. */
     function void clearScreen() {
+        var int i;
+        let i = 0;
+        while (i < 8192) {
+            let screen[i] = 0;
+            let i = i + 1;
+        }
+        return;
     }
 
     /** Sets the current color, to be used for all subsequent drawXXX commands.
      *  Black is represented by true, white by false. */
     function void setColor(boolean b) {
+        let color = b;
+        return;
     }
 
     /** Draws the (x,y) pixel, using the current color. */
     function void drawPixel(int x, int y) {
+        var int addr, mask;
+        if ((x < 0) | (x > 511) | (y < 0) | (y > 255)) {
+            do Sys.error(7);
+        }
+        let addr = (32 * y) + (x / 16);
+        let mask = powersOfTwo[x & 15];
+        if (color) {
+            let screen[addr] = screen[addr] | mask;
+        }
+        else {
+            let screen[addr] = screen[addr] & (~mask);
+        }
+        return;
+    }
+
+    // Draws a horizontal span from x1 to x2 (x1 <= x2) on row y using word-level writes.
+    function void drawHorizontal(int x1, int x2, int y) {
+        var int addr1, addr2, b1, b2, leftMask, rightMask, mask, addr;
+        let addr1 = (32 * y) + (x1 / 16);
+        let addr2 = (32 * y) + (x2 / 16);
+        let b1 = x1 & 15;
+        let b2 = x2 & 15;
+        let leftMask = -powersOfTwo[b1];
+        if (b2 = 15) {
+            let rightMask = -1;
+        }
+        else {
+            let rightMask = powersOfTwo[b2 + 1] - 1;
+        }
+
+        if (addr1 = addr2) {
+            let mask = leftMask & rightMask;
+            if (color) {
+                let screen[addr1] = screen[addr1] | mask;
+            }
+            else {
+                let screen[addr1] = screen[addr1] & (~mask);
+            }
+            return;
+        }
+
+        if (color) {
+            let screen[addr1] = screen[addr1] | leftMask;
+            let addr = addr1 + 1;
+            while (addr < addr2) {
+                let screen[addr] = -1;
+                let addr = addr + 1;
+            }
+            let screen[addr2] = screen[addr2] | rightMask;
+        }
+        else {
+            let screen[addr1] = screen[addr1] & (~leftMask);
+            let addr = addr1 + 1;
+            while (addr < addr2) {
+                let screen[addr] = 0;
+                let addr = addr + 1;
+            }
+            let screen[addr2] = screen[addr2] & (~rightMask);
+        }
+        return;
+    }
+
+    // Draws a vertical segment at column x from y1 to y2 (y1 <= y2).
+    function void drawVertical(int x, int y1, int y2) {
+        var int addr, mask, row;
+        let addr = (32 * y1) + (x / 16);
+        let mask = powersOfTwo[x & 15];
+        let row = y1;
+        if (color) {
+            while (~(row > y2)) {
+                let screen[addr] = screen[addr] | mask;
+                let addr = addr + 32;
+                let row = row + 1;
+            }
+        }
+        else {
+            let mask = ~mask;
+            while (~(row > y2)) {
+                let screen[addr] = screen[addr] & mask;
+                let addr = addr + 32;
+                let row = row + 1;
+            }
+        }
+        return;
     }
 
     /** Draws a line from pixel (x1,y1) to pixel (x2,y2), using the current color. */
     function void drawLine(int x1, int y1, int x2, int y2) {
+        var int tmp, dx, dy, stepY, curY, a, b, diff;
+        if ((x1 < 0) | (x1 > 511) | (y1 < 0) | (y1 > 255) |
+            (x2 < 0) | (x2 > 511) | (y2 < 0) | (y2 > 255)) {
+            do Sys.error(8);
+        }
+
+        if (y1 = y2) {
+            if (x1 > x2) {
+                do Screen.drawHorizontal(x2, x1, y1);
+            }
+            else {
+                do Screen.drawHorizontal(x1, x2, y1);
+            }
+            return;
+        }
+
+        if (x1 = x2) {
+            if (y1 > y2) {
+                do Screen.drawVertical(x1, y2, y1);
+            }
+            else {
+                do Screen.drawVertical(x1, y1, y2);
+            }
+            return;
+        }
+
+        if (x1 > x2) {
+            let tmp = x1;
+            let x1 = x2;
+            let x2 = tmp;
+            let tmp = y1;
+            let y1 = y2;
+            let y2 = tmp;
+        }
+
+        let dx = x2 - x1;
+        if (y1 < y2) {
+            let dy = y2 - y1;
+            let stepY = 1;
+        }
+        else {
+            let dy = y1 - y2;
+            let stepY = -1;
+        }
+
+        let curY = y1;
+        let a = 0;
+        let b = 0;
+        let diff = 0;
+        while ((~(a > dx)) & (~(b > dy))) {
+            do Screen.drawPixel(x1 + a, curY);
+            if (diff < 0) {
+                let a = a + 1;
+                let diff = diff + dy;
+            }
+            else {
+                let b = b + 1;
+                let curY = curY + stepY;
+                let diff = diff - dx;
+            }
+        }
+        return;
     }
 
     /** Draws a filled rectangle whose top left corner is (x1, y1)
      *  and bottom right corner is (x2,y2), using the current color. */
     function void drawRectangle(int x1, int y1, int x2, int y2) {
+        var int addr1, addr2, b1, b2, leftMask, rightMask, mask, addr, row;
+        if ((x1 < 0) | (x1 > 511) | (y1 < 0) | (y1 > 255) |
+            (x2 < 0) | (x2 > 511) | (y2 < 0) | (y2 > 255) |
+            (x1 > x2) | (y1 > y2)) {
+            do Sys.error(9);
+        }
+
+        let addr1 = (32 * y1) + (x1 / 16);
+        let addr2 = (32 * y1) + (x2 / 16);
+        let b1 = x1 & 15;
+        let b2 = x2 & 15;
+        let leftMask = -powersOfTwo[b1];
+        if (b2 = 15) {
+            let rightMask = -1;
+        }
+        else {
+            let rightMask = powersOfTwo[b2 + 1] - 1;
+        }
+
+        let row = y1;
+        if (addr1 = addr2) {
+            let mask = leftMask & rightMask;
+            if (color) {
+                while (~(row > y2)) {
+                    let screen[addr1] = screen[addr1] | mask;
+                    let addr1 = addr1 + 32;
+                    let row = row + 1;
+                }
+            }
+            else {
+                let mask = ~mask;
+                while (~(row > y2)) {
+                    let screen[addr1] = screen[addr1] & mask;
+                    let addr1 = addr1 + 32;
+                    let row = row + 1;
+                }
+            }
+            return;
+        }
+
+        if (color) {
+            while (~(row > y2)) {
+                let screen[addr1] = screen[addr1] | leftMask;
+                let addr = addr1 + 1;
+                while (addr < addr2) {
+                    let screen[addr] = -1;
+                    let addr = addr + 1;
+                }
+                let screen[addr2] = screen[addr2] | rightMask;
+                let addr1 = addr1 + 32;
+                let addr2 = addr2 + 32;
+                let row = row + 1;
+            }
+        }
+        else {
+            let leftMask = ~leftMask;
+            let rightMask = ~rightMask;
+            while (~(row > y2)) {
+                let screen[addr1] = screen[addr1] & leftMask;
+                let addr = addr1 + 1;
+                while (addr < addr2) {
+                    let screen[addr] = 0;
+                    let addr = addr + 1;
+                }
+                let screen[addr2] = screen[addr2] & rightMask;
+                let addr1 = addr1 + 32;
+                let addr2 = addr2 + 32;
+                let row = row + 1;
+            }
+        }
+        return;
     }
 
     /** Draws a filled circle of radius r<=181 around (x,y), using the current color. */
     function void drawCircle(int x, int y, int r) {
+        var int dy, cy, dx, lx, rx, rSq;
+        if ((x < 0) | (x > 511) | (y < 0) | (y > 255)) {
+            do Sys.error(12);
+        }
+        if ((r < 0) | (r > 181)) {
+            do Sys.error(13);
+        }
+
+        let rSq = r * r;
+        let dy = -r;
+        while (~(dy > r)) {
+            let cy = y + dy;
+            if ((~(cy < 0)) & (~(cy > 255))) {
+                let dx = Math.sqrt(rSq - (dy * dy));
+                let lx = x - dx;
+                if (lx < 0) {
+                    let lx = 0;
+                }
+                let rx = x + dx;
+                if (rx > 511) {
+                    let rx = 511;
+                }
+                do Screen.drawHorizontal(lx, rx, cy);
+            }
+            let dy = dy + 1;
+        }
+        return;
     }
 }

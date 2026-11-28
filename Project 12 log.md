@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## 2026-11-28 (Stage 5: Screen)
+- Implemented `Screen.jack` (`init`, `clearScreen`, `setColor`, `drawPixel`, `drawLine`, `drawRectangle`, `drawCircle`, plus private `drawHorizontal` and `drawVertical`, errors 7, 8, 9, 12, and 13).
+- Design choices (`Stage 5 notes.md`): `Screen.init` builds its own 16-entry `powersOfTwo` table so `Screen` runs standalone; `drawHorizontal` and `drawRectangle` use word-aligned bitmask writes (`-powersOfTwo[b1]` for left masks and `powersOfTwo[b2 + 1] - 1` / `-1` for right masks, stepping rows by `+32`) so Pong updates quickly; `drawLine` handles horizontal, vertical, and all four diagonal quadrants via endpoint normalization; `drawCircle` clips drawn spans to `[0..511] x [0..255]`.
+- Verified compile & static VM checks: `uv run tools/runtests.py compile ScreenTest` passed. Pending VM emulator run of `out/ScreenTest` against `tests/ScreenTest/ScreenTestOutput.gif`.
+
 ## 2026-11-28 (Stage 4: Output)
 - Implemented `Output.jack` (`init`, `moveCursor`, `printChar`, `printString`, `printInt`, `println`, `backSpace`, private `drawCharMap`, error 20).
 - Skeleton fix: filled in character `65` (`'A'`) in `Output.initMap` (`12,30,51,51,51,63,51,51,51,0,0`), which was `0,...,0 // A ** TO BE FILLED **` in the supplied skeleton, and updated `Stage 4 notes.md` to document this and the `Output.jack` header dimension typo.
