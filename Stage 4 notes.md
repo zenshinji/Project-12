@@ -1,6 +1,6 @@
 # Stage 4 - Output
 
-Goal: `Output.jack` passes `OutputTest`. The character map is already in the skeleton (`initMap`, `create`, `getMap`). You write the cursor and the printing.
+Goal: `Output.jack` passes `OutputTest`. The character map is in the skeleton (`initMap`, `create`, `getMap`), except character `65` (`'A'`) is left as zeros (`** TO BE FILLED **`) and must be populated. You also write the cursor and the printing. (Note: like `Screen.jack`, the header comment in `Output.jack` swaps rows and pixels; 256 rows of 512 pixels is correct.)
 
 ## Answer before you write
 

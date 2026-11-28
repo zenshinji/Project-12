@@ -2,6 +2,12 @@
 
 Newest entries first.
 
+## 2026-11-28 (Stage 4: Output)
+- Implemented `Output.jack` (`init`, `moveCursor`, `printChar`, `printString`, `printInt`, `println`, `backSpace`, private `drawCharMap`, error 20).
+- Skeleton fix: filled in character `65` (`'A'`) in `Output.initMap` (`12,30,51,51,51,63,51,51,51,0,0`), which was `0,...,0 // A ** TO BE FILLED **` in the supplied skeleton, and updated `Stage 4 notes.md` to document this and the `Output.jack` header dimension typo.
+- Design choices (`Stage 4 notes.md`): `drawCharMap` writes directly to `screen` (`16384`) half-words (independent of `Screen.setColor`), preserving the sibling byte with `& (~255)` for even columns and `& 255` + `* 256` for odd columns. `moveCursor` erases the target cell; `printInt` formats through `String.new(6)` and disposes it; `println` wraps row `22 -> 0` and column `63 -> 0`.
+- Verified compile & static VM checks: `uv run tools/runtests.py compile OutputTest` passed. Pending VM emulator run of `out/OutputTest` against `tests/OutputTest/OutputTestOutput.gif`.
+
 ## 2026-11-28 (Stage 3: String)
 - Implemented `String.jack` (`new`, `dispose`, `length`, `charAt`, `setCharAt`, `appendChar`, `eraseLastChar`, `intValue`, `setInt` with recursive helper `appendPositive`, `newLine`, `backSpace`, `doubleQuote`, errors 14–19).
 - Design choices (`Stage 3 notes.md`): `String.new(0)` skips `Array.new(0)` (so `Array` error 2 is avoided) and `dispose` frees `chars` only when `maxLen > 0`; `setInt` resets `len` to 0, checks capacity against `maxLen` before writing (raising error 19 instead of falling through to error 17), handles `-32768` explicitly without negating it, and appends digits recursively in MSB-first order.
