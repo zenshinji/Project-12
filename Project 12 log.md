@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## 2026-11-28 (Stage 3: String)
+- Implemented `String.jack` (`new`, `dispose`, `length`, `charAt`, `setCharAt`, `appendChar`, `eraseLastChar`, `intValue`, `setInt` with recursive helper `appendPositive`, `newLine`, `backSpace`, `doubleQuote`, errors 14–19).
+- Design choices (`Stage 3 notes.md`): `String.new(0)` skips `Array.new(0)` (so `Array` error 2 is avoided) and `dispose` frees `chars` only when `maxLen > 0`; `setInt` resets `len` to 0, checks capacity against `maxLen` before writing (raising error 19 instead of falling through to error 17), handles `-32768` explicitly without negating it, and appends digits recursively in MSB-first order.
+- Verified compile & static VM checks: `uv run tools/runtests.py compile StringTest` passed. Pending VM emulator run of `out/StringTest` against `tests/StringTest/StringTestOutput.gif`.
+
 ## 2026-11-28 (Stage 2: Math)
 - Implemented `Math.jack` (`init`, `multiply`, `divide`, private `dividePos`, `sqrt`, `max`, `min`, `abs`, errors 3 and 4).
 - Design choice (`Stage 2 notes.md`, Worked Example 2): `divide` uses a recursive helper `dividePos` that carries the remaining dividend back up in a static variable `rem` (`rem = rem - y`) instead of calling `Math.multiply` for `2 * q * y` at every recursion level. `multiply` uses the 16-step two's-complement shift-and-add loop directly; `dividePos` and `sqrt` guard 16-bit signed overflow (`y < 0` and `sq > 0`).
