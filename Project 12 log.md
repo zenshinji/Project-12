@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## 2026-11-28 (Stage 1: Array and Memory)
+- Implemented `Array.jack` (`new`, `dispose`, error 2 for `size < 1`) and `Memory.jack` (`init`, `peek`, `poke`, `alloc`, `deAlloc`, errors 5 and 6).
+- Design choice (`Stage 1 notes.md`, Step 4): when carving `size + 1` words from a free block leaves fewer than 2 words (`curr[0] < size + 2`), `Memory.alloc` hands out the entire block with its original size word intact and unlinks it from `freeList` (Option A), rather than skipping the block or stranding a 1-word fragment. `deAlloc` prepends freed blocks to the head of `freeList` without coalescing.
+- Verified headless checks: `uv run tools/runtests.py run ArrayTest MemoryTest MemoryDiag` passed. Pending VM emulator runs of `out/ArrayTest/ArrayTest.tst` and `out/MemoryTest/MemoryTest.tst`.
+
 ## 2026-11-28 (GitHub repo)
 - Opened https://github.com/new in Paul's Chrome to create the private repo `zenshinji/Project-12`. GitHub showed the sign-in page, so Claude did not create it (Claude does not enter passwords). `https://github.com/zenshinji/Project-12` returned 404 when signed out, which does not show whether it exists. Step 1 of `Project 12 repo setup.md` is Paul's. The local folder is not a git repository yet.
 
